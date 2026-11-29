@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "public/widget.js",
+      "use": "@vercel/blob"
+    },
+    {
+      "src": "api/(.*)",
+      "functions": "edge-functions"
+    },
+    {
+      "src": "src/app/(.*)",
+      "use": "nextjs"
+    }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/$1" },
+    { "src": "/((?!_next|api|widget).*)", "dest": "/$1" },
+    { "src": "/widget.js", "dest": "/widget.js", "headers": { "Cache-Control": "public, max-age=31536000, immutable" } }
+  ]
+}
