@@ -1,0 +1,235 @@
+/* ============================================================
+   ByteBot — Strict Monochrome Palette (Black & White Only)
+   Light Mode: #FFFFFF / #FAFAFA / #E4E4E7 / #09090B / #52525B
+   Dark Mode:  #000000 / #0A0A0A / #262626 / #FFFFFF / #A1A1AA
+   ============================================================ */
+
+/* ---- Tailwind base & CSS variables ---- */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ---- Light Mode Variables ---- */
+    --background: 0 0% 100%;            /* #FFFFFF */
+    --foreground: 0 0% 9%;              /* #09090B */
+    --card: 0 0% 99%;                   /* #FAFAFA */
+    --card-foreground: 0 0% 9%;         /* #09090B */
+    --popover: 0 0% 100%;               /* #FFFFFF */
+    --popover-foreground: 0 0% 9%;      /* #09090B */
+    --primary: 0 0% 9%;                 /* #09090B */
+    --primary-foreground: 0 0% 100%;    /* #FFFFFF */
+    --secondary: 0 0% 99%;              /* #FAFAFA */
+    --secondary-foreground: 0 0% 9%;    /* #09090B */
+    --muted: 0 0% 98%;                  /* #F7F7F7 */
+    --muted-foreground: 0 0% 35%;       /* #52525B (approx) */
+    --accent: 0 0% 20%;                 /* fallback — not used for primary */
+    --accent-foreground: 0 0% 99%;      /* #FAFAFA */
+    --destructive: 0 0% 9%;             /* #09090B */
+    --destructive-foreground: 0 0% 100%;/* #FFFFFF */
+    --border: 0 0% 71%;                 /* #E4E4E7 */
+    --input: 0 0% 71%;                  /* #E4E4E7 */
+    --ring: 0 0% 15%;                   /* subtle focus ring */
+    --radius: 0.5rem;
+    --sidebar-width: 260px;
+    --navbar-height: 56px;
+  }
+
+  /* ---- Dark Mode Variables (True Black) ---- */
+  .dark {
+    --background: 0 0% 0%;              /* #000000 */
+    --foreground: 0 0% 100%;            /* #FFFFFF */
+    --card: 0 0% 2%;                    /* #0A0A0A */
+    --card-foreground: 0 0% 100%;       /* #FFFFFF */
+    --popover: 0 0% 0%;                 /* #000000 */
+    --popover-foreground: 0 0% 100%;    /* #FFFFFF */
+    --primary: 0 0% 100%;               /* #FFFFFF */
+    --primary-foreground: 0 0% 0%;      /* #000000 */
+    --secondary: 0 0% 3%;               /* #0A0A0A */
+    --secondary-foreground: 0 0% 100%;  /* #FFFFFF */
+    --muted: 0 0% 5%;                   /* #111111 */
+    --muted-foreground: 0 0% 40%;       /* #A1A1AA (approx) */
+    --accent: 0 0% 20%;                 /* not used */
+    --accent-foreground: 0 0% 0%;       /* #000000 */
+    --destructive: 0 0% 100%;           /* #FFFFFF */
+    --destructive-foreground: 0 0% 0%;  /* #000000 */
+    --border: 0 0% 10%;                 /* #262626 */
+    --input: 0 0% 10%;                  /* #262626 */
+    --ring: 0 0% 20%;                   /* subtle focus ring */
+    --radius: 0.5rem;
+    --sidebar-width: 260px;
+    --navbar-height: 56px;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* ---- Focus ring: pure white on dark, pure black on light ---- */
+  .focus-visible\:ring-2:focus-visible {
+    @apply ring-2 ring-ring;
+  }
+  .focus-visible\:ring-offset-2:focus-visible {
+    @apply ring-offset-2;
+  }
+}
+
+/* ---- Ensure links and buttons never render colored accents ---- */
+a {
+  @apply underline underline-offset-4 hover:no-underline transition-colors;
+  /* Force monochrome: never inherit colored theme */
+  color: currentColor;
+}
+
+button,
+input,
+select,
+textarea {
+  @apply appearance-none;
+}
+
+/* ---- Ensure no colored borders/gradients leak through ---- */
+hr {
+  @apply border-t border-border;
+}
+
+/* ============================================================
+   Light Mode: pure white background, crisp gray borders
+   Dark Mode: true black background, deep obsidian surfaces
+   ============================================================ */
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 9%;
+    --card: 0 0% 99%;
+    --card-foreground: 0 0% 9%;
+    --muted-foreground: 0 0% 35%;
+    --border: 0 0% 71%;
+    --input: 0 0% 71%;
+    --ring: 0 0% 15%;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 2%;
+    --card-foreground: 0 0% 100%;
+    --muted-foreground: 0 0% 40%;
+    --border: 0 0% 10%;
+    --input: 0 0% 10%;
+    --ring: 0 0% 20%;
+  }
+}
+
+/* ============================================================
+   Navbar: Light/Dark theme toggle + monochrome-only
+   ============================================================ */
+@layer components {
+  .navbar-light {
+    --navbar-bg: 0 0% 100%;
+    --navbar-fg: 0 0% 9%;
+    --navbar-card: 0 0% 99%;
+    --navbar-border: 0 0% 71%;
+  }
+  .navbar-dark {
+    --navbar-bg: 0 0% 0%;
+    --navbar-fg: 0 0% 100%;
+    --navbar-card: 0 0% 2%;
+    --navbar-border: 0 0% 10%;
+  }
+}
+
+/* ============================================================
+   Buttons: pure black on white, pure white on black — NO colors
+   ============================================================ */
+.btn {
+  @apply inline-flex items-center justify-center rounded-md text-sm font-medium
+         transition-colors hover:bg-muted hover:text-foreground
+         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
+         focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+  /* Override any colored backgrounds */
+  background-color: transparent !important;
+  color: inherit !important;
+}
+
+.btn-primary {
+  @apply btn bg-[--primary] text-[--primary-foreground];
+}
+
+.btn-secondary {
+  @apply btn bg-[--secondary] text-[--secondary-foreground];
+}
+
+.btn-tertiary {
+  @apply btn bg-transparent text-[--foreground] border border-[--border] hover:bg-[--muted];
+}
+
+/* ============================================================
+   Inputs / Text Fields: monochrome only
+   ============================================================ */
+.input {
+  @apply block w-full px-3 py-2 rounded-md border border-[--input] bg-[--background]
+         text-sm ring-offset-[--background] placeholder:text-[--muted-foreground]
+         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
+         focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+/* ============================================================
+   Card: light #FAFAFA dark #0A0A0A
+   ============================================================ */
+.card {
+  @apply rounded-lg border border-border bg-[--card] text-[--card-foreground];
+}
+
+/* ============================================================
+   Tabs: monochrome only
+   ============================================================ */
+.tabs {
+  @apply inline-flex border-b border-[--border] select-none;
+}
+.tab {
+  @apply px-3 py-2 text-sm font-medium hover:text-[--foreground]
+         active:text-[--primary] active:bg-transparent;
+}
+
+/* ============================================================
+   Switch: monochrome thumb
+   ============================================================ */
+.switch {
+  @apply inline-flex items-center select-none rounded-full bg-[--background] p-1;
+  .thumb {
+    @apply block h-5 w-5 rounded-full bg-[--card] shadow transition-transform;
+    @apply data-[state=checked]:translate-x-5;
+  }
+}
+
+/* ============================================================
+   Ensure widget.js preview defaults to #09090B primary_color
+   (The schema.sql default is already updated below)
+   ============================================================ */
+.widget-launcher {
+  @apply fixed bottom-6 right-6 z-50;
+}
+.widget-btn {
+  @apply w-10 h-10 rounded-full flex items-center justify-center bg-[--primary] text-[--primary-foreground];
+}
+
+/* ============================================================
+   Utilities: ensure anything with bg-primary/secondary uses monochrome vars
+   ============================================================ */
+.bg-primary { background-color: var(--primary) !important; }
+.bg-secondary { background-color: var(--secondary) !important; }
+.text-primary { color: var(--primary) !important; }
+.text-secondary { color: var(--secondary) !important; }
+.text-muted { color: var(--muted-foreground) !important; }
+.border-primary { border-color: var(--primary) !important; }
+.border-secondary { border-color: var(--secondary) !important; }

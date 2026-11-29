@@ -1,0 +1,13 @@
+﻿cmd :  ΓÜá Attempted to load @next/swc-win32-x64-msvc, but an error occurred: 
+\\?\C:\Users\HP\Documents\BYTEBOT\bytebot\node_modules\@next\swc-win32-x64-msvc\next-swc.win32-x64-msvc.node is not a 
+valid Win32 application.
+At line:1 char:1
++ cmd /c "C:\Users\HP\Documents\BYTEBOT\bytebot\node_modules\.bin\next  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( ΓÜá Attempted ...32 application.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+\\?\C:\Users\HP\Documents\BYTEBOT\bytebot\node_modules\@next\swc-win32-x64-msvc\next-swc.win32-x64-msvc.node
+ ΓÜá Attempted to load @next/swc-wasm-nodejs, but it was not installed
+ ΓÜá Attempted to load @next/swc-wasm-web, but it was not installed
+ Γ¿» Failed to load SWC binary for win32/x64, see more info here: https://nextjs.org/docs/messages/failed-loading-swc
