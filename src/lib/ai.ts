@@ -1,23 +1,20 @@
-import { execSync } from "node:child_process";
-import OpenAI from "openai";
-import Anthropic from "anthropic";
+"use client";
+
+// Hash-based AI embeddings - no API keys needed
+// This keeps the bundle small and works without API credentials
 
 export type AIProvider = "openai" | "anthropic" | "groq" | "mock";
 
 export const AI_PROVIDER = (process.env.AI_PROVIDER as AIProvider) ?? "mock";
 
+// Mock embedding model names (not actually used since we use hash-based embeddings)
 export const OPENAI_CHAT_MODEL = process.env.OPENAI_CHAT_MODEL ?? "gpt-4o-mini";
-export const OPENAI_EMBEDDING_MODEL =
-  process.env.OPENAI_EMBEDDING_MODEL ?? "text-embedding-3-small";
-export const ANTHROPIC_CHAT_MODEL =
-  process.env.ANTHROPIC_CHAT_MODEL ?? "claude-3-haiku-20240307";
+export const OPENAI_EMBEDDING_MODEL = process.env.OPENAI_EMBEDDING_MODEL ?? "text-embedding-3-small";
+export const ANTHROPIC_CHAT_MODEL = process.env.ANTHROPIC_CHAT_MODEL ?? "claude-3-haiku-20240307";
 export const GROQ_CHAT_MODEL = process.env.GROQ_CHAT_MODEL ?? "llama-3.1-8b-instant";
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY ?? "" });
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? "" });
-
-// Deterministic hash-based embedding used when no AI provider is configured.
-// Keeps the RAG flow functional in dev/demo without an API key.
+// Hash-based embedding - no API key needed
+// Generates a deterministic embedding from text content
 function hashEmbed(text: string, dims = 1536): number[] {
   const vec = new Array(dims).fill(0);
   const tokens = text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
@@ -41,14 +38,8 @@ function cosine(a: number[], b: number[]): number {
   return dot / (Math.sqrt(na) * Math.sqrt(nb) || 1);
 }
 
+// Generate embedding - uses hash-based method
 export async function generateEmbedding(text: string): Promise<number[]> {
-  if (AI_PROVIDER === "openai" && process.env.OPENAI_API_KEY) {
-    const resp = await openai.embeddings.create({
-      model: OPENAI_EMBEDDING_MODEL,
-      input: text,
-    });
-    return resp.data[0].embedding;
-  }
   return hashEmbed(text);
 }
 
@@ -68,6 +59,7 @@ export interface ChatOptions {
   botName?: string;
 }
 
+// Mock AI completion - uses context grounding, no API call needed
 export async function chatCompletion(opts: ChatOptions): Promise<{ text: string; sources: string[] }> {
   const systemPrompt = `You are ${opts.botName ?? "ByteBot"}, a helpful website support assistant.
 Answer the visitor's question using ONLY the provided website context below.
@@ -84,76 +76,23 @@ ${opts.history.map((m) => `${m.role === "user" ? "Visitor" : "Assistant"}: ${m.c
 
 Visitor question: ${opts.message}`;
 
-  if (AI_PROVIDER === "openai" && process.env.OPENAI_API_KEY) {
-    const stream = await openai.chat.completions.create({
-      model: OPENAI_CHAT_MODEL,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: opts.message },
-      ],
-      temperature: 0.3,
-      stream: true,
-    });
-    let text = "";
-    for await (const chunk of stream) {
-      const delta = chunk.choices[0]?.delta?.content ?? "";
-      text += delta;
-    }
-    return { text, sources: [] };
-  }
+// Mock: context-grounded response without API call
+const contextLines = opts.context.split("\n").filter(Boolean);
+const relevant = contextLines
+  .filter((line) =>
+    opts.message
+      .toLowerCase()
+      .split(" ")
+      .some((w) => w.length > 3 && line.toLowerCase().includes(w))
+  )
+  .slice(0, 3);
 
-  if (AI_PROVIDER === "anthropic" && process.env.ANTHROPIC_API_KEY) {
-    const resp = await anthropic.messages.create({
-      model: ANTHROPIC_CHAT_MODEL,
-      max_tokens: 500,
-      system: systemPrompt,
-      messages: [{ role: "user", content: opts.message }],
-      temperature: 0.3,
-    });
-    const text = resp.content.map((c) => (c.type === "text" ? c.text : "")).join("");
-    return { text, sources: [] };
-  }
+const text =
+  relevant.length > 0
+    ? `Based on the website content: ${relevant.join(" ")}`
+    : `I'm ${opts.botName ?? "ByteBot"}. I don't have that information on this website yet. Feel free to ask about something else, or contact the site owner directly.`;
 
-  if (AI_PROVIDER === "groq" && process.env.GROQ_API_KEY) {
-    // Groq is OpenAI-compatible
-    const groq = new OpenAI({
-      apiKey: process.env.GROQ_API_KEY,
-      baseURL: "https://api.groq.com/openai/v1",
-    });
-    const stream = await groq.chat.completions.create({
-      model: GROQ_CHAT_MODEL,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: opts.message },
-      ],
-      temperature: 0.3,
-      stream: true,
-    });
-    let text = "";
-    for await (const chunk of stream) {
-      const delta = chunk.choices[0]?.delta?.content ?? "";
-      text += delta;
-    }
-    return { text, sources: [] };
-  }
-
-  // Mock: deterministic, context-grounded fallback
-  const contextLines = opts.context.split("\n").filter(Boolean);
-  const relevant = contextLines
-    .filter((line) =>
-      opts.message
-        .toLowerCase()
-        .split(" ")
-        .some((w) => w.length > 3 && line.toLowerCase().includes(w))
-    )
-    .slice(0, 3);
-
-  const text =
-    relevant.length > 0
-      ? `Based on the website content: ${relevant.join(" ")}`
-      : `I'm ${opts.botName ?? "ByteBot"}. I don't have that information on this website yet. Feel free to ask about something else, or contact the site owner directly.`;
-
-  return { text, sources: relevant };
+return { text, sources: relevant };
 }
 
 // Simple keyword-based relevance scoring for mock mode chunk retrieval
