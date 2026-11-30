@@ -1,22 +1,19 @@
 {
-  "version": 2,
-  "builds": [
-    {
-      "src": "public/widget.js",
-      "use": "@vercel/blob"
-    },
-    {
-      "src": "api/(.*)",
-      "functions": "edge-functions"
-    },
-    {
-      "src": "src/app/(.*)",
-      "use": "nextjs"
-    }
-  ],
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "next build",
+  "outputDirectory": ".next",
   "routes": [
-    { "src": "/api/(.*)", "dest": "/api/$1" },
-    { "src": "/((?!_next|api|widget).*)", "dest": "/$1" },
-    { "src": "/widget.js", "dest": "/widget.js", "headers": { "Cache-Control": "public, max-age=31536000, immutable" } }
+    {
+      "source": "/(.*)",
+      "dest": "/$1"
+    },
+    {
+      "source": "/widget.js",
+      "dest": "/widget.js",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      }
+    }
   ]
 }
